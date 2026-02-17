@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Антистресс: Мягкая лапка</title>
+    <style>
+        :root {
+            --navy: rgb(35, 50, 77);
+            --bg: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: var(--bg);
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .game-wrapper {
+            text-align: center;
+            transition: opacity 0.5s ease;
+        }
+
+        h2 { color: var(--navy); font-weight: 300; letter-spacing: 1px; }
+        p { color: #888; margin-bottom: 40px; }
+
+        .cat-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            cursor: pointer;
+        }
+
+        .paw-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .cat-container:active .paw-img {
+            transform: scale(0.9);
+        }
+
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 105, 135, 0.2);
+            transform: scale(0);
+            animation: ripple-ani 0.5s linear;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-ani {
+            to { transform: scale(4); opacity: 0; }
+        }
+
+        .heart {
+            position: absolute;
+            pointer-events: none;
+            font-size: 28px;
+            z-index: 10;
+            animation: floatUp 1s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1) rotate(0); opacity: 1; }
+            100% { transform: translateY(-220px) scale(1.8) rotate(45deg); opacity: 0; }
+        }
+
+        .counter {
+            margin-top: 30px;
+            font-size: 18px;
+            color: var(--navy);
+            opacity: 0.6;
+        }
+
+        #final-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            animation: fadeIn 1s ease;
+        }
+
+        .sleep-img {
+            width: 350px;
+            height: auto;
+            margin-bottom: 20px;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .btn-back {
+            background: var(--navy);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-wrapper" id="game-ui">
+        <h2>Сделай паузу</h2>
+        <p>Нажимайте на лапку, чтобы погладить</p>
+
+        <div class="cat-container" onclick="tap(event)">
+            <img src="https://img.freepik.com/free-vector/paw-print-cartoon_78370-4165.jpg" class="paw-img" alt="Лапка">
+        </div>
+
+        <div class="counter">Поглаживаний: <span id="count">0</span> / 15</div>
+    </div>
+
+    <div id="final-screen">
+        <img src="https://img.freepik.com/free-vector/sticker-template-cat-cartoon-character_1308-68117.jpg" class="sleep-img" alt="Спящий кот">
+        <h2 style="margin-bottom: 10px;">Вы его убаюкали...</h2>
+        <p>Теперь можно со свежими силами вернуться к уроку</p>
+        <button class="btn-back" onclick="location.reload()">Начать сначала</button>
+    </div>
+
+    <script>
+        let score = 0;
+        const limit = 15;
+
+        function tap(e) {
+            score++;
+            document.getElementById('count').innerText = score;
+
+            const container = e.currentTarget;
+            const ripple = document.createElement('div');
+            ripple.className = 'ripple';
+            const rect = container.getBoundingClientRect();
+            ripple.style.left = (e.clientX - rect.left - 25) + 'px';
+            ripple.style.top = (e.clientY - rect.top - 25) + 'px';
+            ripple.style.width = ripple.style.height = '50px';
+            container.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 500);
+
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerHTML = '❤️';
+            heart.style.left = e.clientX + 'px';
+            heart.style.top = e.clientY + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 1000);
+
+            if (score >= limit) {
+                setTimeout(showFinal, 500);
+            }
+        }
+
+        function showFinal() {
+            document.getElementById('game-ui').style.display = 'none';
+            document.getElementById('final-screen').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
